@@ -1,8 +1,25 @@
 sirena-reserve-power-sender = Центральное командование
 sirena-reserve-power-code = ЦК-{ $number }
 
+sirena-reserve-power-blank-start = [color=#1b487e]███[/color][color=#1b487e]░███░░░░██░░░░[/color][color=#1b487e]                          ★ ★ ★[/color][color=#1b487e]
+    ░██░████░░░██░░░░           [head=3]Бланк документа[/head]
+    ░░█░██░██░░██░█░░                   [head=3]NanoTrasen[/head]
+    ░░░░██░░██░██░██░                        [bold]ЦК-КОМ[/bold]
+    ░░░░██░░░████░[/color][color=#1b487e]███[/color][color=#1b487e]                          ★ ★ ★[/color]
+    ================================================[bold]
+                                       РЕЗЕРВНОЕ ПИТАНИЕ[/bold]
+    ================================================
+    ВНИМАНИЕ: КРАЖА, УНИЧТОЖЕНИЕ ИЛИ НЕЗАКОННОЕ ИЗМЕНЕНИЕ СОДЕРЖАНИЯ ДАННОГО ДОКУМЕНТА НАКАЗЫВАЕТСЯ В СООТВЕТСТВИИ СО СТ. 410 КЗ NT
+
+sirena-reserve-power-blank-end =
+
+    ================================================[italic]
+                                          Место для печати[/italic]
+
 sirena-reserve-power-offer-name = резервное питание: предложение ЦК
-sirena-reserve-power-offer = [head=2]Центральное командование[/head]
+sirena-reserve-power-offer =
+    { sirena-reserve-power-blank-start }
+
     Станция: { $station }
     Номер запроса: [bold]{ $code }[/bold]
 
@@ -16,18 +33,30 @@ sirena-reserve-power-offer = [head=2]Центральное командован
 
     С заботой о вашей смене, оператор { $operator }.
 
+    { sirena-reserve-power-blank-end }
+
 sirena-reserve-power-unsigned-name = резервное питание: нужна подпись
-sirena-reserve-power-unsigned = [head=2]Центральное командование[/head]
+sirena-reserve-power-unsigned =
+    { sirena-reserve-power-blank-start }
+
     Лист получили, но без подписи или не тот. Нужен именно наш лист с печатью ЦК, подписанный ручкой. Распишитесь на нём и отправьте ещё раз.
 
+    { sirena-reserve-power-blank-end }
+
 sirena-reserve-power-no-smes-name = резервное питание: некуда подать
-sirena-reserve-power-no-smes = [head=2]Центральное командование[/head]
+sirena-reserve-power-no-smes =
+    { sirena-reserve-power-blank-start }
+
     Подпись получили, но ни один СМЭС станции не подключён к двигателю или генераторам, и подать резерв некуда. Подключите СМЭС инженерного отдела к сети двигателя через кабельный терминал и отправьте лист ещё раз.
+
+    { sirena-reserve-power-blank-end }
 
 sirena-reserve-power-announcement = Подпись получена. Центральное командование подаёт резервную энергию на главные СМЭС инженерного отдела, свет скоро вернётся. Подача идёт, пока сотрудников на станции меньше { $stop }.
 
 sirena-reserve-power-stop-name = резервное питание: подача отключена
-sirena-reserve-power-stop = [head=2]Центральное командование[/head]
+sirena-reserve-power-stop =
+    { sirena-reserve-power-blank-start }
+
     Станция: { $station }
     Номер запроса: [bold]{ $code }[/bold]
 
@@ -35,14 +64,20 @@ sirena-reserve-power-stop = [head=2]Центральное командован�
 
     Запускайте двигатель. Удачной смены, оператор { $operator }.
 
+    { sirena-reserve-power-blank-end }
+
 sirena-reserve-power-stop-announcement = Сотрудников на станции уже { $crew }. Центральное командование отключило подачу резервной энергии на СМЭС. Инженерному отделу запустить двигатель, пока заряд не кончился.
 
 sirena-reserve-power-withdrawn-name = резервное питание: запрос закрыт
-sirena-reserve-power-withdrawn = [head=2]Центральное командование[/head]
+sirena-reserve-power-withdrawn =
+    { sirena-reserve-power-blank-start }
+
     Номер запроса: [bold]{ $code }[/bold]
 
     Сотрудников на станции уже { $crew }, резерв больше не нужен. Запрос закрыт, подписанный лист можно не присылать. Факс вернулся на питание станции.
 
     Оператор { $operator }.
+
+    { sirena-reserve-power-blank-end }
 
 sirena-reserve-power-fax-examine = [color=yellow]Мигает жёлтый индикатор: факс работает от аварийного источника.[/color]
