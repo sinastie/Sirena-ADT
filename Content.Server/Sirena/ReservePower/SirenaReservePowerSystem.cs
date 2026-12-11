@@ -138,7 +138,8 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
             if (IsSignedOriginal(stamps))
                 Grant((station, reserve), args.Sender);
             else
-                Print(args.Sender, "sirena-reserve-power-unsigned-name", Loc.GetString("sirena-reserve-power-unsigned"));
+                Print(args.Sender, "sirena-reserve-power-unsigned-name",
+                    Loc.GetString("sirena-reserve-power-unsigned", ("code", reserve.Code)));
 
             return;
         }
@@ -158,7 +159,8 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
         var smes = _mainSmes.Find(station);
         if (smes.Count == 0)
         {
-            Print(replyFax, "sirena-reserve-power-no-smes-name", Loc.GetString("sirena-reserve-power-no-smes"));
+            Print(replyFax, "sirena-reserve-power-no-smes-name",
+                Loc.GetString("sirena-reserve-power-no-smes", ("code", station.Comp.Code)));
             return;
         }
 
