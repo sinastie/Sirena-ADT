@@ -101,8 +101,8 @@ public sealed class SirenaReservePowerTest : GameTest
         {
             var returning = new NetUserId(Guid.NewGuid());
             var reservePower = SEntMan.System<SirenaReservePowerSystem>();
-            reservePower.AddCrew(_station, returning);
-            reservePower.AddCrew(_station, returning);
+            reservePower.Arrive(_station, returning, EntityUid.Invalid, null);
+            reservePower.Arrive(_station, returning, EntityUid.Invalid, null);
         });
 
         await Arrive(1);
@@ -146,6 +146,32 @@ public sealed class SirenaReservePowerTest : GameTest
             Assert.That(SComp<ApcPowerReceiverComponent>(_bridge).NeedsPower, Is.True, "Bridge fax stayed on its emergency source");
             Assert.That(SEntMan.HasComponent<SirenaEmergencyFaxComponent>(_bridge), Is.False);
             Assert.That(SEntMan.HasComponent<BatterySelfRechargerComponent>(_engineSmes), Is.False);
+            Assert.That(Notices(reserve.Code), Is.EqualTo(2), "Central Command did not close the request on paper");
+        });
+    }
+
+    [Test]
+    public async Task ChiefEngineerClosesTheRequest()
+    {
+        var reservePower = SEntMan.System<SirenaReservePowerSystem>();
+
+        await BuildStation();
+        await Arrive(1);
+
+        var reserve = SComp<SirenaReservePowerComponent>(_station);
+        Assert.That(reserve.Stage, Is.EqualTo(SirenaReservePowerStage.Offered));
+
+        await Server.WaitPost(() => reservePower.Arrive(_station, new NetUserId(Guid.NewGuid()), _signer, "Passenger"));
+        await RunSeconds(1);
+        Assert.That(reserve.Stage, Is.EqualTo(SirenaReservePowerStage.Offered), "A passenger closed the request");
+
+        await Server.WaitPost(() => reservePower.Arrive(_station, new NetUserId(Guid.NewGuid()), _signer, "ChiefEngineer"));
+        await RunSeconds(5);
+
+        await Server.WaitAssertion(() =>
+        {
+            Assert.That(reserve.Stage, Is.EqualTo(SirenaReservePowerStage.Closed), "Chief engineer did not close the request");
+            Assert.That(SComp<ApcPowerReceiverComponent>(_bridge).NeedsPower, Is.True, "Bridge fax stayed on its emergency source");
             Assert.That(Notices(reserve.Code), Is.EqualTo(2), "Central Command did not close the request on paper");
         });
     }
@@ -198,7 +224,7 @@ public sealed class SirenaReservePowerTest : GameTest
         {
             for (var i = 0; i < count; i++)
             {
-                reservePower.AddCrew(_station, new NetUserId(Guid.NewGuid()));
+                reservePower.Arrive(_station, new NetUserId(Guid.NewGuid()), EntityUid.Invalid, null);
             }
         });
 

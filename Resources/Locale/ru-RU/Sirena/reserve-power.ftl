@@ -1,5 +1,6 @@
 sirena-reserve-power-sender = Центральное командование
 sirena-reserve-power-code = ЦК-{ $number }
+sirena-reserve-power-chief = { $job } { $name }
 
 sirena-reserve-power-blank-start = [color=#1b487e]███[/color][color=#1b487e]░███░░░░██░░░░[/color][color=#1b487e]                          ★ ★ ★[/color][color=#1b487e]
     ░██░████░░░██░░░░           [head=3]Бланк документа[/head]
@@ -78,6 +79,22 @@ sirena-reserve-power-stop =
 
 sirena-reserve-power-stop-announcement = Сотрудников на станции уже { $crew }. Центральное командование отключило подачу резервной энергии на СМЭС. Инженерному отделу запустить двигатель, пока заряд не кончился.
 
+sirena-reserve-power-stop-chief =
+    { sirena-reserve-power-blank-start }
+
+    Станция: { $station }
+    Номер запроса: [bold]{ $code }[/bold]
+
+    На станцию прибыл { $chief }. С его прибытием обеспечение станции энергией переходит в ведение инженерного отдела, и подача аварийной энергии прекращена. Накопленный в СМЭС заряд остаётся в распоряжении станции, однако его запас ограничен.
+
+    Старшему инженеру незамедлительно приступить к запуску двигателя.
+
+    Оператор ЦК { $operator }.
+
+    { sirena-reserve-power-blank-end }
+
+sirena-reserve-power-stop-chief-announcement = На станцию прибыл { $chief }. Центральное командование отключило подачу резервной энергии на СМЭС. Инженерному отделу запустить двигатель, пока заряд не кончился.
+
 sirena-reserve-power-withdrawn-name = резервное питание: запрос закрыт
 sirena-reserve-power-withdrawn =
     { sirena-reserve-power-blank-start }
@@ -85,6 +102,17 @@ sirena-reserve-power-withdrawn =
     Номер запроса: [bold]{ $code }[/bold]
 
     Численность экипажа станции достигла { $crew } человек, необходимость в аварийном резерве отпала. Запрос закрыт, направлять подписанный бланк не требуется. Факс возвращён на питание от энергосети станции.
+
+    Оператор ЦК { $operator }.
+
+    { sirena-reserve-power-blank-end }
+
+sirena-reserve-power-withdrawn-chief =
+    { sirena-reserve-power-blank-start }
+
+    Номер запроса: [bold]{ $code }[/bold]
+
+    На станцию прибыл { $chief }, необходимость в аварийном резерве отпала. Запрос закрыт, направлять подписанный бланк не требуется. Факс возвращён на питание от энергосети станции.
 
     Оператор ЦК { $operator }.
 

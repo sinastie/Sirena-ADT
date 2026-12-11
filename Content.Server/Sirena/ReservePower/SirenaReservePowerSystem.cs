@@ -11,6 +11,7 @@ using Content.Shared.DeviceNetwork.Events;
 using Content.Shared.Fax.Components;
 using Content.Shared.GameTicking;
 using Content.Shared.Paper;
+using Content.Shared.Roles;
 using Content.Shared.Sirena.CCVar;
 using Robust.Shared.Audio;
 using Robust.Shared.Configuration;
@@ -51,7 +52,7 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
     private void OnPlayerSpawn(PlayerSpawnCompleteEvent ev)
     {
         if (!ev.Silent)
-            AddCrew(ev.Station, ev.Player.UserId);
+            Arrive(ev.Station, ev.Player.UserId, ev.Mob, ev.JobId);
     }
 
     private void OnRoundStarted(RoundStartedEvent ev)
@@ -63,13 +64,24 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
         }
     }
 
-    public void AddCrew(EntityUid station, NetUserId user)
+    public void Arrive(EntityUid station, NetUserId user, EntityUid mob, string? job)
     {
         if (!HasComp<StationCentcommComponent>(station))
             return;
 
         var reserve = EnsureComp<SirenaReservePowerComponent>(station);
-        if (reserve.Stage == SirenaReservePowerStage.Closed || !reserve.Crew.Add(user))
+        if (reserve.Stage == SirenaReservePowerStage.Closed)
+            return;
+
+        if (job != null && FindDesk() is { } desk && desk.StopJobs.Contains(job))
+        {
+            Close((station, reserve), Loc.GetString("sirena-reserve-power-chief",
+                ("job", _proto.Index<JobPrototype>(job).LocalizedName),
+                ("name", Name(mob))));
+            return;
+        }
+
+        if (!reserve.Crew.Add(user))
             return;
 
         if (_ticker.RunLevel == GameRunLevel.InRound)
@@ -97,8 +109,7 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
 
     private void Offer(Entity<SirenaReservePowerComponent> station)
     {
-        var desks = EntityQueryEnumerator<SirenaReservePowerDeskComponent>();
-        if (!desks.MoveNext(out var desk))
+        if (FindDesk() is not { } desk)
             return;
 
         if (_bridgeFax.Find(station, desk.BridgeFaxNames) is not { } fax)
@@ -182,7 +193,7 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
             $"Central Command started reserve power for {ToPrettyString(station):station} on {station.Comp.Fed.Count} SMES, request {station.Comp.Code}");
     }
 
-    private void Close(Entity<SirenaReservePowerComponent> station)
+    private void Close(Entity<SirenaReservePowerComponent> station, string? chief = null)
     {
         var stage = station.Comp.Stage;
         var crew = station.Comp.Crew.Count;
@@ -191,12 +202,12 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
         station.Comp.Crew.Clear();
 
         if (stage == SirenaReservePowerStage.Granted)
-            Revoke(station, crew);
+            Revoke(station, crew, chief);
         else if (stage == SirenaReservePowerStage.Offered)
-            Withdraw(station, crew);
+            Withdraw(station, crew, chief);
     }
 
-    private void Revoke(Entity<SirenaReservePowerComponent> station, int crew)
+    private void Revoke(Entity<SirenaReservePowerComponent> station, int crew, string? chief)
     {
         var stopped = 0;
         foreach (var uid in station.Comp.Fed)
@@ -207,17 +218,22 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
 
         station.Comp.Fed.Clear();
 
+        var notice = chief == null ? "sirena-reserve-power-stop" : "sirena-reserve-power-stop-chief";
         if (BridgeFax(station) is { } fax)
         {
-            Print(fax, "sirena-reserve-power-stop-name", Loc.GetString("sirena-reserve-power-stop",
+            Print(fax, "sirena-reserve-power-stop-name", Loc.GetString(notice,
                 ("station", Name(station)),
                 ("code", station.Comp.Code),
                 ("crew", crew),
+                ("chief", chief ?? string.Empty),
                 ("operator", PickOperator())));
         }
 
+        var announcement = chief == null
+            ? "sirena-reserve-power-stop-announcement"
+            : "sirena-reserve-power-stop-chief-announcement";
         _chat.DispatchStationAnnouncement(station,
-            Loc.GetString("sirena-reserve-power-stop-announcement", ("crew", crew)),
+            Loc.GetString(announcement, ("crew", crew), ("chief", chief ?? string.Empty)),
             Loc.GetString("sirena-reserve-power-sender"),
             announcementSound: new SoundCollectionSpecifier(PowerOffSound));
 
@@ -225,13 +241,15 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
             $"Central Command stopped reserve power for {ToPrettyString(station):station} on {stopped} SMES, request {station.Comp.Code}");
     }
 
-    private void Withdraw(Entity<SirenaReservePowerComponent> station, int crew)
+    private void Withdraw(Entity<SirenaReservePowerComponent> station, int crew, string? chief)
     {
+        var notice = chief == null ? "sirena-reserve-power-withdrawn" : "sirena-reserve-power-withdrawn-chief";
         if (BridgeFax(station) is { } fax)
         {
-            Print(fax, "sirena-reserve-power-withdrawn-name", Loc.GetString("sirena-reserve-power-withdrawn",
+            Print(fax, "sirena-reserve-power-withdrawn-name", Loc.GetString(notice,
                 ("code", station.Comp.Code),
                 ("crew", crew),
+                ("chief", chief ?? string.Empty),
                 ("operator", PickOperator())));
         }
 
@@ -239,6 +257,12 @@ public sealed partial class SirenaReservePowerSystem : EntitySystem
 
         _adminLog.Add(LogType.Action, LogImpact.Low,
             $"Central Command withdrew the reserve power offer for {ToPrettyString(station):station}, request {station.Comp.Code}");
+    }
+
+    private SirenaReservePowerDeskComponent? FindDesk()
+    {
+        var desks = EntityQueryEnumerator<SirenaReservePowerDeskComponent>();
+        return desks.MoveNext(out var desk) ? desk : null;
     }
 
     private EntityUid? BridgeFax(Entity<SirenaReservePowerComponent> station)
