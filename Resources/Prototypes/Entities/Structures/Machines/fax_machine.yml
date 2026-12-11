@@ -110,6 +110,7 @@
     - state:
       map: [ "enum.FaxMachineVisuals.VisualState" ]
   - type: SirenaReservePowerDesk # Sirena
+    bridgeFaxNames: [ мост, bridge ] # Sirena
   - type: FaxMachine
     name: "Central Command"
     notifyAdmins: true

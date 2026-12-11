@@ -1,6 +1,6 @@
 namespace Content.Server.Sirena.ReservePower;
 
-[RegisterComponent, Access(typeof(SirenaReservePowerSystem))]
+[RegisterComponent, Access(typeof(SirenaBridgeFaxSystem))]
 public sealed partial class SirenaEmergencyFaxComponent : Component
 {
     [DataField]
